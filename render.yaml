@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: aitoolsathi-ocr-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://aitoolsathi.in,https://www.aitoolsathi.in
+      - key: MAX_UPLOAD_MB
+        value: "15"
+      - key: MAX_PAGES
+        value: "10"
+      - key: MAX_DPI
+        value: "300"
