@@ -53,3 +53,8 @@ uvicorn main:app --host 0.0.0.0 --port 10000
 ## Diagnostic update (v0.1.1)
 
 If `/ocr-pdf/searchable` fails, the API response now includes a short reference ID. Open Render **Application Logs** and search for `Searchable PDF processing failed`; the matching entry includes the Python traceback and exception type. Logs do not include the uploaded PDF contents. The Extract endpoint and its OCR behavior are unchanged.
+
+
+### Compatibility fix (v0.1.2)
+
+`pikepdf` is pinned to `9.11.0` because OCRmyPDF 16.10.4 currently calls the older `Pdf.check()` API. pikepdf 10 renamed this API, which caused the Searchable PDF endpoint to fail. This pin does not change the Extract endpoint or OCR settings.
