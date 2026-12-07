@@ -48,3 +48,8 @@ Install Tesseract 5 with `eng` and `hin` trained data, Ghostscript, qpdf, pngqua
 pip install -r requirements.txt
 uvicorn main:app --host 0.0.0.0 --port 10000
 ```
+
+
+## Diagnostic update (v0.1.1)
+
+If `/ocr-pdf/searchable` fails, the API response now includes a short reference ID. Open Render **Application Logs** and search for `Searchable PDF processing failed`; the matching entry includes the Python traceback and exception type. Logs do not include the uploaded PDF contents. The Extract endpoint and its OCR behavior are unchanged.

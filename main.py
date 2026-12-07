@@ -1,6 +1,8 @@
 import asyncio
 import io
+import logging
 import os
+import uuid
 import tempfile
 from pathlib import Path
 
@@ -12,7 +14,9 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 
-APP_VERSION = "0.1.0-demo"
+APP_VERSION = "0.1.1-diagnostic"
+logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO").upper())
+logger = logging.getLogger("aitoolsathi.ocr")
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "15"))
 MAX_PAGES = int(os.getenv("MAX_PAGES", "10"))
 MAX_DPI = int(os.getenv("MAX_DPI", "300"))
@@ -225,8 +229,17 @@ async def create_searchable_pdf(
                     tesseract_timeout=90,
                 )
             except Exception as exc:
-                # Do not return internal paths or server diagnostics to the client.
-                raise HTTPException(422, "OCR processing failed. Check the PDF scan and language, then try again.") from exc
+                # Keep private diagnostics in Render logs only; never log PDF contents.
+                error_id = uuid.uuid4().hex[:10]
+                logger.exception(
+                    "Searchable PDF processing failed; error_id=%s language=%s dpi=%s pages=%s exception_type=%s",
+                    error_id, language, dpi, page_count, type(exc).__name__,
+                )
+                # The client receives only a correlation ID, not internal paths or tracebacks.
+                raise HTTPException(
+                    422,
+                    f"OCR processing failed (reference: {error_id}). Check Render application logs for details.",
+                ) from exc
             if not output_path.exists() or output_path.stat().st_size == 0:
                 raise HTTPException(500, "OCR engine did not produce an output PDF.")
             result = output_path.read_bytes()

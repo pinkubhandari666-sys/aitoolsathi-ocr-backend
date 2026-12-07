@@ -7,3 +7,8 @@
 5. असली customer PDF से पहले कम-से-कम एक साफ Hindi scan, एक English scan, और एक mixed-language scan पर अलग-अलग परीक्षण करें।
 
 अगर `/health` में कोई language `false` हो या output में Hindi text missing हो, तो production OCR UI से न जोड़ें।
+
+
+## Searchable PDF diagnostic check
+
+If `/ocr-pdf/searchable` returns an error, copy the `reference` ID from the response. In Render > Application Logs, search for `Searchable PDF processing failed` and inspect the matching traceback. Share that log screenshot for diagnosis. Do not share secrets or environment-variable values.
